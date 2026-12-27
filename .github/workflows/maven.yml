@@ -1,0 +1,37 @@
+name: Maven
+
+on:
+  push:
+    branches: [main, "feature/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Numou Backup
+        uses: actions/checkout@v4
+
+      - name: Check out Numou Core parent
+        uses: actions/checkout@v4
+        with:
+          repository: andalus-ai/numu
+          ref: main
+          path: numu-core
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Install shared Numou Maven parent
+        run: mvn -B -f numu-core/core/parent/pom.xml install -N
+
+      - name: Verify backup reactor
+        run: mvn -B -ntp verify
