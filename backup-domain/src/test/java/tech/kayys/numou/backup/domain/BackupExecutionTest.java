@@ -57,6 +57,7 @@ class BackupExecutionTest {
         assertThrows(IllegalArgumentException.class,
                 () -> execution.complete(requestedAt.minusSeconds(1)));
         assertEquals(ExecutionStatus.VERIFYING, execution.status());
+        assertTrue(execution.completedAt().isEmpty());
     }
 
     @Test
