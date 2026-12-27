@@ -16,5 +16,6 @@
     <modules>
         <module>backup-domain</module>
         <module>backup-spi</module>
+        <module>backup-serialization</module>
     </modules>
 </project>
