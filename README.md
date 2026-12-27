@@ -8,6 +8,7 @@ Numou Backup is the ecosystem capability for backup orchestration, recovery, ver
 - `backup-domain`: backup plans, execution lifecycle, artifact and manifest invariants, guarded restore planning. No runtime or vendor SDK dependency.
 - `backup-spi`: provider-neutral source/destination contracts and durable idempotency-store contract (atomic claims, leases, and fencing).
 - `backup-serialization`: versioned JSON manifest codec, kept outside the domain model.
+- `backup-store-postgresql`: PostgreSQL implementation of durable idempotency claims, leases, fencing, and replay. Apply its versioned SQL migration before use.
 
 ## Scope
 - Backup plans, executions, artifacts, manifests, and catalog
