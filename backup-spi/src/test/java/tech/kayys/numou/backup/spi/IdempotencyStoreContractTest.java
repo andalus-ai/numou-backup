@@ -28,7 +28,7 @@ class IdempotencyStoreContractTest {
         var key = new IdempotencyKey("key-1");
         var fingerprint = new RequestFingerprint("sha256:" + "b".repeat(64));
         var completion = new IdempotencyStore.Completion(scope, key, fingerprint,
-                UUID.randomUUID(), "execution-1", Instant.parse("2026-01-01T00:00:00Z"));
+                1L, "execution-1", Instant.parse("2026-01-01T00:00:00Z"));
         assertEquals("execution-1", completion.operationId());
     }
 }
