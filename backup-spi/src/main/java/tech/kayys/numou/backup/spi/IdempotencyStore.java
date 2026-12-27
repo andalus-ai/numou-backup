@@ -39,7 +39,7 @@ public interface IdempotencyStore {
             Objects.requireNonNull(now, "now must not be null");
             Objects.requireNonNull(expiresAt, "expiresAt must not be null");
             if (leaseDuration.isZero() || leaseDuration.isNegative()) throw new IllegalArgumentException("leaseDuration must be positive");
-            if (!expiresAt.isAfter(now)) throw new IllegalArgumentException("expiresAt must be after now");
+            if (!expiresAt.isAfter(now.plus(leaseDuration))) throw new IllegalArgumentException("expiresAt must be after the requested lease");
         }
     }
 
