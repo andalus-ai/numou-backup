@@ -1,9 +1,11 @@
 package tech.kayys.numou.backup.domain;
 
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 
 public record BackupManifest(
         int schemaVersion,
@@ -26,7 +28,16 @@ public record BackupManifest(
         Objects.requireNonNull(capturedAt, "capturedAt must not be null");
         artifacts = List.copyOf(Objects.requireNonNull(artifacts, "artifacts must not be null"));
         if (artifacts.isEmpty()) throw new IllegalArgumentException("manifest must contain at least one artifact");
+        Set<String> artifactIds = new HashSet<>();
+        for (ArtifactManifest artifact : artifacts) {
+            if (!artifactIds.add(artifact.artifactId())) {
+                throw new IllegalArgumentException("manifest contains duplicate artifactId: " + artifact.artifactId());
+            }
+        }
         parentBackupId = Objects.requireNonNull(parentBackupId, "parentBackupId must not be null");
+        if (parentBackupId.filter(backupId::equals).isPresent()) {
+            throw new IllegalArgumentException("backup cannot be its own parent");
+        }
         if (strategy == BackupStrategy.FULL && parentBackupId.isPresent()) {
             throw new IllegalArgumentException("full backup cannot declare a parent backup");
         }
