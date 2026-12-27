@@ -18,8 +18,8 @@ This status describes implementation in this repository, not target architecture
 - [x] Reject duplicate artifact identifiers and self-referential manifest lineage.
 - [x] Add schema-versioned JSON manifest codec in a separate serialization module.
 - [x] Add manifest codec round-trip, unsupported-version, and malformed-document tests.
-- [ ] Add durable idempotency contracts and architecture tests proving domain isolation from provider/runtime dependencies.
-- [ ] Verify the complete Maven reactor and tests in CI after this change.
+- [x] Add durable idempotency value types and provider-neutral atomic claim/completion SPI with lease expiry and monotonic fencing tokens.\n- [ ] Add architecture tests proving domain isolation from provider/runtime dependencies.
+- [ ] Verify the complete Maven reactor and tests in CI after this change; PR #3 exposed a codec compile error, repaired in the current change.
 
 Acceptance: clean checkout builds; domain tests pass; no cloud/database SDK leaks into domain; unsupported provider capabilities fail explicitly. M1 remains partial until idempotency, architecture checks, and CI evidence are complete.
 
