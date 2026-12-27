@@ -11,14 +11,15 @@ This status describes implementation in this repository, not target architecture
 - [ ] Add repository CI and documentation checks.
 
 ## M1 — Executable core contracts
-- [ ] Inspect and align with current Numou Foundation contracts and Quarkus 4.x build conventions.
-- [ ] Implement framework-neutral domain types and invariants for plans, executions, artifacts, manifests, restore plans, and verification.
-- [ ] Implement source, destination, and key-provider SPIs.
+- [x] Inspect the current Numou shared parent convention: Java 21, Quarkus BOM 4.0.2, and independently versioned `numou-parent`.
+- [x] Add framework-neutral domain types for backup plans, executions, artifacts, manifests, and guarded restore plans.
+- [x] Add initial source and destination provider SPI contracts.
+- [x] Add domain tests for lifecycle transitions, manifest invariants, and restore safeguards.
 - [ ] Add schema-versioned manifest serialization and compatibility tests.
-- [ ] Add idempotency and lifecycle transition tests.
-- [ ] Add architecture tests proving domain isolation from provider/runtime dependencies.
+- [ ] Add durable idempotency contracts and architecture tests proving domain isolation from provider/runtime dependencies.
+- [ ] Verify the complete Maven reactor and tests in CI.
 
-Acceptance: clean checkout builds; domain tests pass; no cloud/database SDK leaks into domain; unsupported provider capabilities fail explicitly.
+Acceptance: clean checkout builds; domain tests pass; no cloud/database SDK leaks into domain; unsupported provider capabilities fail explicitly. Current implementation is partial; build/test evidence is not yet available.
 
 ## M2 — First vertical slice
 - [ ] Select a database source adapter after inspecting supported Numou deployment baseline.
