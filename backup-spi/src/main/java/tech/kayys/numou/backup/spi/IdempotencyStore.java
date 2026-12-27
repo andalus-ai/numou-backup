@@ -45,12 +45,12 @@ public interface IdempotencyStore {
 
     record ClaimResult(
             ClaimStatus status,
-            UUID fencingToken,
+            long fencingToken,
             Instant leaseExpiresAt,
             String completedOperationId) {
         public ClaimResult {
             Objects.requireNonNull(status, "status must not be null");
-            if (status == ClaimStatus.CLAIMED && (fencingToken == null || leaseExpiresAt == null)) {
+            if (status == ClaimStatus.CLAIMED && (fencingToken <= 0 || leaseExpiresAt == null)) {
                 throw new IllegalArgumentException("a claimed result requires a fencing token and lease expiry");
             }
             if (status == ClaimStatus.REPLAY && (completedOperationId == null || completedOperationId.isBlank())) {
@@ -63,14 +63,14 @@ public interface IdempotencyStore {
             IdempotencyScope scope,
             IdempotencyKey key,
             RequestFingerprint fingerprint,
-            UUID fencingToken,
+            long fencingToken,
             String operationId,
             Instant completedAt) {
         public Completion {
             Objects.requireNonNull(scope, "scope must not be null");
             Objects.requireNonNull(key, "key must not be null");
             Objects.requireNonNull(fingerprint, "fingerprint must not be null");
-            Objects.requireNonNull(fencingToken, "fencingToken must not be null");
+            if (fencingToken <= 0) throw new IllegalArgumentException("fencingToken must be positive");
             if (operationId == null || operationId.isBlank()) throw new IllegalArgumentException("operationId must not be blank");
             Objects.requireNonNull(completedAt, "completedAt must not be null");
         }
