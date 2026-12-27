@@ -17,5 +17,6 @@
         <module>backup-domain</module>
         <module>backup-spi</module>
         <module>backup-serialization</module>
+        <module>backup-store-postgresql</module>
     </modules>
 </project>
