@@ -16,11 +16,21 @@ class RestorePlanTest {
     }
 
     @Test
-    void inPlaceRestoreRequiresApproval() {
-        assertThrows(IllegalArgumentException.class, () -> new RestorePlan(
-                "restore-2", BackupId.generate(), "tenant-a", "production",
-                "primary-database", RestoreMode.IN_PLACE, RestoreConflictPolicy.REPLACE,
-                false, Instant.now()));
+    void inPlaceRestoreCanBePlannedBeforeApprovalButCannotExecute() {
+        var plan = new RestorePlan("restore-2", BackupId.generate(), "tenant-a",
+                "production", "primary-database", RestoreMode.IN_PLACE,
+                RestoreConflictPolicy.REPLACE, false, Instant.now());
+
+        assertFalse(plan.isExecutionAuthorized());
+    }
+
+    @Test
+    void approvedInPlaceRestoreCanPassApprovalGate() {
+        var plan = new RestorePlan("restore-4", BackupId.generate(), "tenant-a",
+                "production", "primary-database", RestoreMode.IN_PLACE,
+                RestoreConflictPolicy.REPLACE, true, Instant.now());
+
+        assertTrue(plan.isExecutionAuthorized());
     }
 
     @Test
