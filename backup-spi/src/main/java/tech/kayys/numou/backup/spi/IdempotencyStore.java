@@ -18,6 +18,8 @@ import tech.kayys.numou.backup.domain.RequestFingerprint;
 public interface IdempotencyStore {
     ClaimResult claim(ClaimRequest request) throws IdempotencyStoreException;
 
+    void renew(LeaseRenewal renewal) throws IdempotencyStoreException;
+
     void complete(Completion completion) throws IdempotencyStoreException;
 
     record ClaimRequest(
@@ -56,6 +58,24 @@ public interface IdempotencyStore {
             if (status == ClaimStatus.REPLAY && (completedOperationId == null || completedOperationId.isBlank())) {
                 throw new IllegalArgumentException("a replay result requires completedOperationId");
             }
+        }
+    }
+
+    record LeaseRenewal(
+            IdempotencyScope scope,
+            IdempotencyKey key,
+            RequestFingerprint fingerprint,
+            long fencingToken,
+            Instant renewedAt,
+            Instant newLeaseExpiresAt) {
+        public LeaseRenewal {
+            Objects.requireNonNull(scope, "scope must not be null");
+            Objects.requireNonNull(key, "key must not be null");
+            Objects.requireNonNull(fingerprint, "fingerprint must not be null");
+            if (fencingToken <= 0) throw new IllegalArgumentException("fencingToken must be positive");
+            Objects.requireNonNull(renewedAt, "renewedAt must not be null");
+            Objects.requireNonNull(newLeaseExpiresAt, "newLeaseExpiresAt must not be null");
+            if (!newLeaseExpiresAt.isAfter(renewedAt)) throw new IllegalArgumentException("new lease expiry must be after renewal time");
         }
     }
 
