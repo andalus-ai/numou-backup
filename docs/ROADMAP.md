@@ -7,19 +7,21 @@ This status describes implementation in this repository, not target architecture
 - [x] Define component boundaries and deployment modes.
 - [x] Define provider roles, manifest contents, lifecycle, and consistency levels.
 - [x] Define restore safety, tenant isolation, verification, and retention guardrails.
-- [ ] Register capability in Numou catalog.
-- [ ] Add repository CI and documentation checks.
+- [x] Register capability in Numou catalog.
+- [x] Add repository CI.
 
 ## M1 — Executable core contracts
 - [x] Inspect the current Numou shared parent convention: Java 21, Quarkus BOM 4.0.2, and independently versioned `numou-parent`.
 - [x] Add framework-neutral domain types for backup plans, executions, artifacts, manifests, and guarded restore plans.
 - [x] Add initial source and destination provider SPI contracts.
 - [x] Add domain tests for lifecycle transitions, manifest invariants, and restore safeguards.
-- [ ] Add schema-versioned manifest serialization and compatibility tests.
+- [x] Reject duplicate artifact identifiers and self-referential manifest lineage.
+- [x] Add schema-versioned JSON manifest codec in a separate serialization module.
+- [x] Add manifest codec round-trip, unsupported-version, and malformed-document tests.
 - [ ] Add durable idempotency contracts and architecture tests proving domain isolation from provider/runtime dependencies.
-- [ ] Verify the complete Maven reactor and tests in CI.
+- [ ] Verify the complete Maven reactor and tests in CI after this change.
 
-Acceptance: clean checkout builds; domain tests pass; no cloud/database SDK leaks into domain; unsupported provider capabilities fail explicitly. Current implementation is partial; build/test evidence is not yet available.
+Acceptance: clean checkout builds; domain tests pass; no cloud/database SDK leaks into domain; unsupported provider capabilities fail explicitly. M1 remains partial until idempotency, architecture checks, and CI evidence are complete.
 
 ## M2 — First vertical slice
 - [ ] Select a database source adapter after inspecting supported Numou deployment baseline.
