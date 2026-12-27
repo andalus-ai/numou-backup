@@ -24,12 +24,13 @@ public record RestorePlan(
         Objects.requireNonNull(conflictPolicy, "conflictPolicy must not be null");
         Objects.requireNonNull(plannedAt, "plannedAt must not be null");
 
-        if (mode == RestoreMode.IN_PLACE && !approved) {
-            throw new IllegalArgumentException("in-place restore requires explicit approval");
-        }
         if (mode == RestoreMode.STAGING && conflictPolicy == RestoreConflictPolicy.REPLACE) {
             throw new IllegalArgumentException("staging restore cannot replace an existing target");
         }
+    }
+
+    public boolean isExecutionAuthorized() {
+        return mode != RestoreMode.IN_PLACE || approved;
     }
 
     private static String requireText(String value, String name) {
