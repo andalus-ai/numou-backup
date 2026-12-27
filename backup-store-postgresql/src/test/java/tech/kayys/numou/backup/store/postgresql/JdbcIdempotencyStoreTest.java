@@ -74,6 +74,8 @@ class JdbcIdempotencyStoreTest {
         var second = store.claim(request(scope, key, fingerprint, now.plusSeconds(31), Duration.ofSeconds(30)));
         assertEquals(IdempotencyStore.ClaimStatus.CLAIMED, second.status());
         assertTrue(second.fencingToken() > first.fencingToken());
+        assertThrows(Exception.class, () -> store.renew(new IdempotencyStore.LeaseRenewal(
+                scope, key, fingerprint, first.fencingToken(), now.plusSeconds(32), now.plusSeconds(90))));
         assertThrows(Exception.class, () -> store.complete(new IdempotencyStore.Completion(
                 scope, key, fingerprint, first.fencingToken(), "stale-execution", now.plusSeconds(32))));
         store.renew(new IdempotencyStore.LeaseRenewal(scope, key, fingerprint, second.fencingToken(),
