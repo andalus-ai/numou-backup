@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jdk8.Jdk8Module;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import java.io.IOException;
 import java.util.Objects;
 import tech.kayys.numou.backup.domain.BackupManifest;
 
@@ -50,7 +51,7 @@ public final class VersionedBackupManifestCodec {
             }
             requireSupportedVersion(manifest.schemaVersion());
             return manifest;
-        } catch (JsonProcessingException exception) {
+        } catch (IOException exception) {
             throw new IllegalArgumentException("Invalid backup manifest document", exception);
         }
     }

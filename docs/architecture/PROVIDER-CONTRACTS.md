@@ -33,7 +33,7 @@ Never include credentials, plaintext keys, or sensitive configuration values. Av
 ## Lifecycle and idempotency
 Backup execution may progress through REQUESTED, VALIDATING, CAPTURING, TRANSFERRING, VERIFYING, COMPLETED. Exceptional terminal states include FAILED, CANCELLED, PARTIAL, and EXPIRED. Restore has a separate lifecycle.
 
-External retries use stable idempotency keys scoped to authenticated caller and operation. Replays return the existing result or a safe conflict; they must not duplicate artifacts or repeat destructive restore steps.
+External retries use stable idempotency keys scoped by tenant namespace and operation type after caller authentication/authorization. `IdempotencyStore` claims must be durable and atomic across instances. A matching key and fingerprint returns the in-progress state or completed operation reference; the same key with a different fingerprint is a conflict. Expired claims may be reclaimed only with a strictly increasing fencing token, and completion must compare the current token so stale workers cannot publish results. Store only the key, canonical request fingerprint, operation reference, lease/expiry metadata, and lifecycle state—never raw request payloads, credentials, or secrets. Retention must outlive the supported client retry window.
 
 ## Incremental lineage
 Incremental/differential lineage is provider-defined and recorded explicitly. Retention cannot delete a base artifact while retained children depend on it unless the chain is consolidated or re-based safely. Restore preflight validates the complete chain and fails closed on missing, corrupt, incompatible, or unverifiable parents.
