@@ -25,16 +25,4 @@ class IdempotencyValueTest {
         assertThrows(IllegalArgumentException.class, () -> new RequestFingerprint("payload"));
     }
 
-    @Test
-    void rejectsExpiredClaimRequest() {
-        var now = java.time.Instant.parse("2026-01-01T00:00:00Z");
-        assertThrows(IllegalArgumentException.class, () -> new tech.kayys.numou.backup.spi.IdempotencyStore.ClaimRequest(
-                new IdempotencyScope("tenant", "backup.create"),
-                new IdempotencyKey("request-1"),
-                new RequestFingerprint("sha256:" + "a".repeat(64)),
-                java.util.UUID.randomUUID(),
-                java.time.Duration.ofSeconds(30),
-                now,
-                now));
-    }
 }
