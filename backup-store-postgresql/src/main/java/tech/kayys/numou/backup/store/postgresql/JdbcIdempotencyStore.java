@@ -128,6 +128,7 @@ public final class JdbcIdempotencyStore implements IdempotencyStore {
                       WHERE tenant_id = ? AND operation_type = ? AND idempotency_key = ?
                         AND request_fingerprint = ? AND fencing_token = ?
                         AND status = 'IN_PROGRESS' AND lease_expires_at > ?
+                        AND lease_expires_at < ? AND record_expires_at > ?
                      """)) {
             statement.setTimestamp(1, Timestamp.from(renewal.newLeaseExpiresAt()));
             statement.setTimestamp(2, Timestamp.from(renewal.renewedAt()));
@@ -137,6 +138,8 @@ public final class JdbcIdempotencyStore implements IdempotencyStore {
             statement.setString(6, renewal.fingerprint().value());
             statement.setLong(7, renewal.fencingToken());
             statement.setTimestamp(8, Timestamp.from(renewal.renewedAt()));
+            statement.setTimestamp(9, Timestamp.from(renewal.newLeaseExpiresAt()));
+            statement.setTimestamp(10, Timestamp.from(renewal.renewedAt()));
             if (statement.executeUpdate() != 1) {
                 throw new IdempotencyStoreException("Lease renewal rejected: claim is stale, expired, or no longer owned");
             }
@@ -154,7 +157,7 @@ public final class JdbcIdempotencyStore implements IdempotencyStore {
                         SET status = 'COMPLETED', completed_operation_id = ?, updated_at = ?
                       WHERE tenant_id = ? AND operation_type = ? AND idempotency_key = ?
                         AND request_fingerprint = ? AND fencing_token = ?
-                        AND status = 'IN_PROGRESS' AND lease_expires_at > ?
+                        AND status = 'IN_PROGRESS' AND lease_expires_at > ? AND record_expires_at > ?
                      """)) {
             statement.setString(1, completion.operationId());
             statement.setTimestamp(2, Timestamp.from(completion.completedAt()));
@@ -164,6 +167,7 @@ public final class JdbcIdempotencyStore implements IdempotencyStore {
             statement.setString(6, completion.fingerprint().value());
             statement.setLong(7, completion.fencingToken());
             statement.setTimestamp(8, Timestamp.from(completion.completedAt()));
+            statement.setTimestamp(9, Timestamp.from(completion.completedAt()));
             if (statement.executeUpdate() != 1) {
                 throw new IdempotencyStoreException("Completion rejected: claim is stale, expired, or no longer owned");
             }
