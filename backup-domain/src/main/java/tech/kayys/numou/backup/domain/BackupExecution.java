@@ -30,8 +30,9 @@ public final class BackupExecution {
     public void beginVerification() { transition(ExecutionStatus.TRANSFERRING, ExecutionStatus.VERIFYING); }
 
     public void complete(Instant at) {
+        Instant completionTime = requireNotBeforeRequest(at);
         transition(ExecutionStatus.VERIFYING, ExecutionStatus.COMPLETED);
-        completedAt = requireNotBeforeRequest(at);
+        completedAt = completionTime;
     }
 
     public void markPartial(String code, Instant at) {
@@ -54,8 +55,10 @@ public final class BackupExecution {
         if (status.isTerminal()) {
             throw new IllegalStateException("Execution is already terminal: " + status);
         }
-        this.failureCode = requireText(code, "code");
-        this.completedAt = requireNotBeforeRequest(at);
+        String normalizedCode = requireText(code, "code");
+        Instant completionTime = requireNotBeforeRequest(at);
+        this.failureCode = normalizedCode;
+        this.completedAt = completionTime;
         this.status = target;
     }
 
