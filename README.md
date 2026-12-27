@@ -2,7 +2,12 @@
 
 Numou Backup is the ecosystem capability for backup orchestration, recovery, verification, replication, and data portability across Numou deployments.
 
-**Status: architecture foundation.** This repository is currently empty of executable backup functionality; these documents establish ownership and implementation direction.
+**Status: executable foundation in progress.** The repository contains framework-neutral domain and provider contracts plus a versioned JSON manifest codec. It does not yet provide a runnable backup service or production storage/database adapters.
+
+## Modules
+- `backup-domain`: backup plans, execution lifecycle, artifact and manifest invariants, guarded restore planning. No runtime or vendor SDK dependency.
+- `backup-spi`: provider-neutral source and destination contracts.
+- `backup-serialization`: versioned JSON manifest codec, kept outside the domain model.
 
 ## Scope
 - Backup plans, executions, artifacts, manifests, and catalog
@@ -25,9 +30,10 @@ Numou Backup owns orchestration, catalog metadata, policy evaluation, restore co
 7. Rebuildable indexes and caches should generally be rebuilt from authoritative data.
 
 ## Start here
-- docs/architecture/OVERVIEW.md
-- docs/architecture/PROVIDER-CONTRACTS.md
-- docs/architecture/RECOVERY-AND-SAFETY.md
-- docs/ROADMAP.md
+- `AGENTS.md`
+- `docs/architecture/OVERVIEW.md`
+- `docs/architecture/PROVIDER-CONTRACTS.md`
+- `docs/architecture/RECOVERY-AND-SAFETY.md`
+- `docs/ROADMAP.md`
 
-Read AGENTS.md before contributing. The intended runtime direction is Java with Quarkus 4.x, subject to verifying current Numou build conventions before adding a Maven reactor.
+Build and test with the Maven wrapper or Maven after installing the shared `numou-parent` from `andalus-ai/numu`, as configured in CI.
