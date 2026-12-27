@@ -13,13 +13,26 @@ class IdempotencyStoreContractTest {
     @Test
     void claimedResultRequiresFencingTokenAndLease() {
         assertThrows(IllegalArgumentException.class,
-                () -> new IdempotencyStore.ClaimResult(IdempotencyStore.ClaimStatus.CLAIMED, null, null, null));
+                () -> new IdempotencyStore.ClaimResult(IdempotencyStore.ClaimStatus.CLAIMED, 0L, null, null));
     }
 
     @Test
     void replayRequiresCompletedOperationReference() {
         assertThrows(IllegalArgumentException.class,
-                () -> new IdempotencyStore.ClaimResult(IdempotencyStore.ClaimStatus.REPLAY, null, null, null));
+                () -> new IdempotencyStore.ClaimResult(IdempotencyStore.ClaimStatus.REPLAY, 0L, null, null));
+    }
+
+    @Test
+    void rejectsExpiredClaimRequest() {
+        var now = Instant.parse("2026-01-01T00:00:00Z");
+        assertThrows(IllegalArgumentException.class, () -> new IdempotencyStore.ClaimRequest(
+                new IdempotencyScope("tenant", "backup.create"),
+                new IdempotencyKey("request-1"),
+                new RequestFingerprint("sha256:" + "a".repeat(64)),
+                UUID.randomUUID(),
+                java.time.Duration.ofSeconds(30),
+                now,
+                now));
     }
 
     @Test
