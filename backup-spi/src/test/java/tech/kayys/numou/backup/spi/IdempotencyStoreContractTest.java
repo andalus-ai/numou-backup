@@ -23,6 +23,19 @@ class IdempotencyStoreContractTest {
     }
 
     @Test
+    void rejectsExpiredClaimRequest() {
+        var now = Instant.parse("2026-01-01T00:00:00Z");
+        assertThrows(IllegalArgumentException.class, () -> new IdempotencyStore.ClaimRequest(
+                new IdempotencyScope("tenant", "backup.create"),
+                new IdempotencyKey("request-1"),
+                new RequestFingerprint("sha256:" + "a".repeat(64)),
+                UUID.randomUUID(),
+                java.time.Duration.ofSeconds(30),
+                now,
+                now));
+    }
+
+    @Test
     void completionRequiresStableScopeKeyFingerprintAndFence() {
         var scope = new IdempotencyScope("tenant-a", "backup.create");
         var key = new IdempotencyKey("key-1");
