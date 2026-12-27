@@ -6,7 +6,7 @@ Numou Backup is the ecosystem capability for backup orchestration, recovery, ver
 
 ## Modules
 - `backup-domain`: backup plans, execution lifecycle, artifact and manifest invariants, guarded restore planning. No runtime or vendor SDK dependency.
-- `backup-spi`: provider-neutral source and destination contracts.
+- `backup-spi`: provider-neutral source/destination contracts and durable idempotency-store contract (atomic claims, leases, and fencing).
 - `backup-serialization`: versioned JSON manifest codec, kept outside the domain model.
 
 ## Scope
