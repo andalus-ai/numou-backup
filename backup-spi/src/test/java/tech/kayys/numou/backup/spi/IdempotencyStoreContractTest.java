@@ -19,7 +19,7 @@ class IdempotencyStoreContractTest {
     @Test
     void replayRequiresCompletedOperationReference() {
         assertThrows(IllegalArgumentException.class,
-                () -> new IdempotencyStore.ClaimResult(IdempotencyStore.ClaimStatus.REPLAY, null, null, null));
+                () -> new IdempotencyStore.ClaimResult(IdempotencyStore.ClaimStatus.REPLAY, 0L, null, null));
     }
 
     @Test
