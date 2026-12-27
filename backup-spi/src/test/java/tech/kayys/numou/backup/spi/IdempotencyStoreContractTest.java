@@ -13,7 +13,7 @@ class IdempotencyStoreContractTest {
     @Test
     void claimedResultRequiresFencingTokenAndLease() {
         assertThrows(IllegalArgumentException.class,
-                () -> new IdempotencyStore.ClaimResult(IdempotencyStore.ClaimStatus.CLAIMED, null, null, null));
+                () -> new IdempotencyStore.ClaimResult(IdempotencyStore.ClaimStatus.CLAIMED, 0L, null, null));
     }
 
     @Test
