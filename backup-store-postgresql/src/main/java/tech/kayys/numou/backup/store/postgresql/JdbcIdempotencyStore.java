@@ -22,9 +22,9 @@ import tech.kayys.numou.backup.spi.IdempotencyStoreException;
 public final class JdbcIdempotencyStore implements IdempotencyStore {
     private static final String INSERT = """
             INSERT INTO numou_backup_idempotency
-              (tenant_id, operation_type, idempotency_key, request_fingerprint, status,
+              (tenant_id, operation_type, idempotency_key, claimant_id, request_fingerprint, status,
                fencing_token, lease_expires_at, record_expires_at, completed_operation_id, updated_at)
-            VALUES (?, ?, ?, ?, 'IN_PROGRESS', 1, ?, ?, NULL, ?)
+            VALUES (?, ?, ?, ?, ?, 'IN_PROGRESS', 1, ?, ?, NULL, ?)
             ON CONFLICT (tenant_id, operation_type, idempotency_key) DO NOTHING
             """;
     private static final String SELECT_FOR_UPDATE = """
@@ -52,10 +52,11 @@ public final class JdbcIdempotencyStore implements IdempotencyStore {
                 try (PreparedStatement statement = connection.prepareStatement(INSERT)) {
                     bindScope(statement, 1, request.scope());
                     statement.setString(3, request.key().value());
-                    statement.setString(4, request.fingerprint().value());
-                    statement.setTimestamp(5, Timestamp.from(leaseUntil));
-                    statement.setTimestamp(6, Timestamp.from(request.expiresAt()));
-                    statement.setTimestamp(7, Timestamp.from(request.now()));
+                    statement.setObject(4, request.claimantId());
+                    statement.setString(5, request.fingerprint().value());
+                    statement.setTimestamp(6, Timestamp.from(leaseUntil));
+                    statement.setTimestamp(7, Timestamp.from(request.expiresAt()));
+                    statement.setTimestamp(8, Timestamp.from(request.now()));
                     inserted = statement.executeUpdate();
                 }
                 if (inserted == 1) {
@@ -88,19 +89,20 @@ public final class JdbcIdempotencyStore implements IdempotencyStore {
                             long nextFence = Math.addExact(currentFence, 1L);
                             try (PreparedStatement update = connection.prepareStatement("""
                                     UPDATE numou_backup_idempotency
-                                       SET request_fingerprint = ?, status = 'IN_PROGRESS',
+                                       SET claimant_id = ?, request_fingerprint = ?, status = 'IN_PROGRESS',
                                            fencing_token = ?, lease_expires_at = ?, record_expires_at = ?,
                                            completed_operation_id = NULL, updated_at = ?
                                      WHERE tenant_id = ? AND operation_type = ? AND idempotency_key = ?
                                     """)) {
-                                update.setString(1, request.fingerprint().value());
-                                update.setLong(2, nextFence);
-                                update.setTimestamp(3, Timestamp.from(leaseUntil));
-                                update.setTimestamp(4, Timestamp.from(request.expiresAt()));
-                                update.setTimestamp(5, Timestamp.from(request.now()));
-                                update.setString(6, request.scope().tenantId());
-                                update.setString(7, request.scope().operationType());
-                                update.setString(8, request.key().value());
+                                update.setObject(1, request.claimantId());
+                                update.setString(2, request.fingerprint().value());
+                                update.setLong(3, nextFence);
+                                update.setTimestamp(4, Timestamp.from(leaseUntil));
+                                update.setTimestamp(5, Timestamp.from(request.expiresAt()));
+                                update.setTimestamp(6, Timestamp.from(request.now()));
+                                update.setString(7, request.scope().tenantId());
+                                update.setString(8, request.scope().operationType());
+                                update.setString(9, request.key().value());
                                 if (update.executeUpdate() != 1) throw new SQLException("failed to reclaim idempotency claim");
                             }
                             result = new ClaimResult(ClaimStatus.CLAIMED, nextFence, leaseUntil, null);
