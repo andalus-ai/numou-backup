@@ -45,4 +45,23 @@ class BackupManifestTest {
                 1, BackupId.generate(), "tenant-a", "source-a", BackupStrategy.FULL,
                 ConsistencyLevel.CRASH_CONSISTENT, Instant.now(), List.of(), Optional.empty()));
     }
+
+    @Test
+    void artifactIdsMustBeUniqueWithinManifest() {
+        var duplicate = new ArtifactManifest("artifact-1", "application/json", 64,
+                "SHA-256", "b".repeat(64), "vault://backup/other");
+        assertThrows(IllegalArgumentException.class, () -> new BackupManifest(
+                1, BackupId.generate(), "tenant-a", "source-a", BackupStrategy.FULL,
+                ConsistencyLevel.CRASH_CONSISTENT, Instant.now(), List.of(artifact(), duplicate),
+                Optional.empty()));
+    }
+
+    @Test
+    void backupCannotBeItsOwnParent() {
+        var backupId = BackupId.generate();
+        assertThrows(IllegalArgumentException.class, () -> new BackupManifest(
+                1, backupId, "tenant-a", "source-a", BackupStrategy.INCREMENTAL,
+                ConsistencyLevel.CRASH_CONSISTENT, Instant.now(), List.of(artifact()),
+                Optional.of(backupId)));
+    }
 }
