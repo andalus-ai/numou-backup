@@ -15,6 +15,7 @@
     <description>Provider-neutral backup and recovery capability.</description>
     <modules>
         <module>backup-domain</module>
+        <module>backup-application</module>
         <module>backup-spi</module>
         <module>backup-serialization</module>
         <module>backup-store-postgresql</module>
