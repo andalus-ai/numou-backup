@@ -18,6 +18,8 @@ import tech.kayys.numou.backup.domain.RequestFingerprint;
 public interface IdempotencyStore {
     ClaimResult claim(ClaimRequest request) throws IdempotencyStoreException;
 
+    void renew(LeaseRenewal renewal) throws IdempotencyStoreException;
+
     void complete(Completion completion) throws IdempotencyStoreException;
 
     record ClaimRequest(
@@ -37,7 +39,7 @@ public interface IdempotencyStore {
             Objects.requireNonNull(now, "now must not be null");
             Objects.requireNonNull(expiresAt, "expiresAt must not be null");
             if (leaseDuration.isZero() || leaseDuration.isNegative()) throw new IllegalArgumentException("leaseDuration must be positive");
-            if (!expiresAt.isAfter(now)) throw new IllegalArgumentException("expiresAt must be after now");
+            if (!expiresAt.isAfter(now.plus(leaseDuration))) throw new IllegalArgumentException("expiresAt must be after the requested lease");
         }
     }
 
@@ -56,6 +58,24 @@ public interface IdempotencyStore {
             if (status == ClaimStatus.REPLAY && (completedOperationId == null || completedOperationId.isBlank())) {
                 throw new IllegalArgumentException("a replay result requires completedOperationId");
             }
+        }
+    }
+
+    record LeaseRenewal(
+            IdempotencyScope scope,
+            IdempotencyKey key,
+            RequestFingerprint fingerprint,
+            long fencingToken,
+            Instant renewedAt,
+            Instant newLeaseExpiresAt) {
+        public LeaseRenewal {
+            Objects.requireNonNull(scope, "scope must not be null");
+            Objects.requireNonNull(key, "key must not be null");
+            Objects.requireNonNull(fingerprint, "fingerprint must not be null");
+            if (fencingToken <= 0) throw new IllegalArgumentException("fencingToken must be positive");
+            Objects.requireNonNull(renewedAt, "renewedAt must not be null");
+            Objects.requireNonNull(newLeaseExpiresAt, "newLeaseExpiresAt must not be null");
+            if (!newLeaseExpiresAt.isAfter(renewedAt)) throw new IllegalArgumentException("new lease expiry must be after renewal time");
         }
     }
 
